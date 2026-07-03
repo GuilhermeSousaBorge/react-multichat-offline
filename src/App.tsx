@@ -1,105 +1,62 @@
-import { useState, useRef, useCallback, useEffect } from 'react'
-import type { Sender, Message } from './types/chat'
+import { useState } from 'react'
+import { useChatStore } from './stores/chatStore'
 import ChatCard from './components/ChatCard'
 
-// Mock messages para visualização durante o desenvolvimento (Fase 3)
-const MOCK_MESSAGES: Message[] = [
-  {
-    id: crypto.randomUUID(),
-    sender: 'user',
-    text: 'Olá! Como você está?',
-    timestamp: Date.now() - 300_000,
-  },
-  {
-    id: crypto.randomUUID(),
-    sender: 'bot',
-    text: 'Oi! Estou bem, obrigado por perguntar. Como posso ajudar?',
-    timestamp: Date.now() - 240_000,
-  },
-  {
-    id: crypto.randomUUID(),
-    sender: 'user',
-    text: 'Você pode me explicar o que é React?',
-    timestamp: Date.now() - 180_000,
-  },
-  {
-    id: crypto.randomUUID(),
-    sender: 'bot',
-    text: 'Claro! React é uma biblioteca JavaScript para construir interfaces de usuário. Ela permite criar componentes reutilizáveis e gerenciar o estado da aplicação de forma eficiente.',
-    timestamp: Date.now() - 120_000,
-  },
-]
-
-/** Gera um delay aleatório entre 300–600ms para simular digitação do bot */
-const randomBotDelay = (): number =>
-  Math.floor(Math.random() * 301) + 300
-
 const App = () => {
-  const [messages, setMessages] = useState<Message[]>(MOCK_MESSAGES)
+  // ── Store (selectors individuais para evitar re-renders) ──────────
+  const chats = useChatStore((s) => s.chats)
+  const activeChatId = useChatStore((s) => s.activeChatId)
+  const toggle = useChatStore((s) => s.toggle)
+  const isSending = useChatStore((s) => s.isSending)
+  const sendMessage = useChatStore((s) => s.sendMessage)
+  const setToggle = useChatStore((s) => s.setToggle)
+
+  // ── Estado local de UI (efêmero, não pertence à store) ────────────
   const [inputValue, setInputValue] = useState('')
-  const [toggle, setToggle] = useState<Sender>('user')
-  const [isSending, setIsSending] = useState(false)
-  const botTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Cleanup do timer ao desmontar
-  useEffect(() => {
-    return () => {
-      if (botTimerRef.current !== null) {
-        clearTimeout(botTimerRef.current)
-      }
-    }
-  }, [])
+  // ── Chat ativo ─────────────────────────────────────────────────────
+  const activeChat = chats.find((c) => c.id === activeChatId)
 
-  const handleSend = useCallback(() => {
+  // ── Handlers ───────────────────────────────────────────────────────
+  const handleSend = () => {
     const trimmed = inputValue.trim()
-    if (trimmed === '' || isSending) return
+    if (trimmed === '' || activeChatId === null) return
+    sendMessage(activeChatId, trimmed)
+    setInputValue('')
+  }
 
-    const sender = toggle
-
-    const newMessage: Message = {
-      id: crypto.randomUUID(),
-      sender,
-      text: trimmed,
-      timestamp: Date.now(),
-    }
-
-    if (sender === 'user') {
-      // Envio imediato como User
-      setMessages((prev) => [...prev, newMessage])
-      setInputValue('')
-    } else {
-      // Envio como Bot: ativa typing indicator, delay, depois insere mensagem
-      setIsSending(true)
-
-      botTimerRef.current = setTimeout(() => {
-        setMessages((prev) => [...prev, newMessage])
-        setInputValue('')
-        setIsSending(false)
-        botTimerRef.current = null
-      }, randomBotDelay())
-    }
-  }, [inputValue, isSending, toggle])
-
+  // ── Render ─────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-stone-200 flex flex-col">
-      {/* Header com nome do projeto */}
+      {/* Header */}
       <header className="bg-white shadow-sm py-3 px-4">
         <h1 className="text-lg font-semibold text-gray-800 text-center">
           Offline Chat
         </h1>
       </header>
 
-      {/* Área centralizada (horizontal + vertical) */}
+      {/* Área principal */}
       <div className="flex-1 flex items-center justify-center p-4">
-        <ChatCard
-          messages={messages}
-          onSend={handleSend}
-          toggle={toggle}
-          onToggle={setToggle}
-          isSending={isSending}
-          inputValue={inputValue}
-          onInputChange={setInputValue}
-        />
+        {activeChatId === null || !activeChat ? (
+          // Landing state (placeholder — T7 criará ChatLanding.tsx)
+          <div className="flex flex-col items-center justify-center gap-3 text-gray-400">
+            <p className="text-sm">
+              {chats.length === 0
+                ? 'Crie sua primeira conversa'
+                : 'Selecione uma conversa ou crie uma nova'}
+            </p>
+          </div>
+        ) : (
+          <ChatCard
+            messages={activeChat.messages}
+            onSend={handleSend}
+            toggle={toggle}
+            onToggle={setToggle}
+            isSending={isSending}
+            inputValue={inputValue}
+            onInputChange={setInputValue}
+          />
+        )}
       </div>
     </div>
   )
