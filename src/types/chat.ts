@@ -6,3 +6,10 @@ export type Message = {
   text: string
   timestamp: number
 }
+
+export type Chat = {
+  id: string
+  title: string
+  messages: Message[]
+  createdAt: number
+}
