@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Menu } from 'lucide-react'
 import { useChatStore } from './stores/chatStore'
 import ChatCard from './components/ChatCard'
+import ChatLayout from './components/ChatLayout'
 
 const App = () => {
   // ── Store (selectors individuais para evitar re-renders) ──────────
@@ -11,8 +13,9 @@ const App = () => {
   const sendMessage = useChatStore((s) => s.sendMessage)
   const setToggle = useChatStore((s) => s.setToggle)
 
-  // ── Estado local de UI (efêmero, não pertence à store) ────────────
+  // ── Estado local de UI ────────────────────────────────────────────
   const [inputValue, setInputValue] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   // ── Chat ativo ─────────────────────────────────────────────────────
   const activeChat = chats.find((c) => c.id === activeChatId)
@@ -27,37 +30,50 @@ const App = () => {
 
   // ── Render ─────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-stone-200 flex flex-col">
+    <div className="h-screen bg-stone-200 flex flex-col">
       {/* Header */}
-      <header className="bg-white shadow-sm py-3 px-4">
-        <h1 className="text-lg font-semibold text-gray-800 text-center">
-          Offline Chat
-        </h1>
+      <header className="bg-white shadow-sm py-3 px-4 flex items-center gap-3 shrink-0">
+        {/* Hamburger — mobile apenas */}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="md:hidden rounded p-1 text-gray-600 hover:bg-gray-100 transition-colors"
+          aria-label="Abrir menu"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+
+        <h1 className="text-lg font-semibold text-gray-800">Offline Chat</h1>
       </header>
 
-      {/* Área principal */}
-      <div className="flex-1 flex items-center justify-center p-4">
-        {activeChatId === null || !activeChat ? (
-          // Landing state (placeholder — T7 criará ChatLanding.tsx)
-          <div className="flex flex-col items-center justify-center gap-3 text-gray-400">
-            <p className="text-sm">
-              {chats.length === 0
-                ? 'Crie sua primeira conversa'
-                : 'Selecione uma conversa ou crie uma nova'}
-            </p>
-          </div>
-        ) : (
-          <ChatCard
-            messages={activeChat.messages}
-            onSend={handleSend}
-            toggle={toggle}
-            onToggle={setToggle}
-            isSending={isSending}
-            inputValue={inputValue}
-            onInputChange={setInputValue}
-          />
-        )}
-      </div>
+      {/* Layout: Sidebar + Chat */}
+      <ChatLayout
+        sidebarOpen={sidebarOpen}
+        onCloseSidebar={() => setSidebarOpen(false)}
+      >
+        <div className="flex-1 flex items-center justify-center p-4">
+          {activeChatId === null || !activeChat ? (
+            // Landing state (placeholder — T7 criará ChatLanding.tsx)
+            <div className="flex flex-col items-center justify-center gap-3 text-gray-400">
+              <p className="text-sm">
+                {chats.length === 0
+                  ? 'Crie sua primeira conversa'
+                  : 'Selecione uma conversa ou crie uma nova'}
+              </p>
+            </div>
+          ) : (
+            <ChatCard
+              messages={activeChat.messages}
+              onSend={handleSend}
+              toggle={toggle}
+              onToggle={setToggle}
+              isSending={isSending}
+              inputValue={inputValue}
+              onInputChange={setInputValue}
+            />
+          )}
+        </div>
+      </ChatLayout>
     </div>
   )
 }
