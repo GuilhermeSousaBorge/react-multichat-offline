@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Menu } from 'lucide-react'
 import { useChatStore } from './stores/chatStore'
 import ChatCard from './components/ChatCard'
+import ChatLanding from './components/ChatLanding'
 import ChatLayout from './components/ChatLayout'
 
 const App = () => {
@@ -53,14 +54,7 @@ const App = () => {
       >
         <div className="flex-1 flex items-center justify-center p-4">
           {activeChatId === null || !activeChat ? (
-            // Landing state (placeholder — T7 criará ChatLanding.tsx)
-            <div className="flex flex-col items-center justify-center gap-3 text-gray-400">
-              <p className="text-sm">
-                {chats.length === 0
-                  ? 'Crie sua primeira conversa'
-                  : 'Selecione uma conversa ou crie uma nova'}
-              </p>
-            </div>
+            <ChatLanding isEmpty={chats.length === 0} />
           ) : (
             <ChatCard
               messages={activeChat.messages}
