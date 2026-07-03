@@ -4,6 +4,7 @@ import { useChatStore } from './stores/chatStore'
 import ChatCard from './components/ChatCard'
 import ChatLanding from './components/ChatLanding'
 import ChatLayout from './components/ChatLayout'
+import ToggleSwitch from './components/ToggleSwitch'
 
 const App = () => {
   // ── Store (selectors individuais para evitar re-renders) ──────────
@@ -45,6 +46,19 @@ const App = () => {
         </button>
 
         <h1 className="text-lg font-semibold text-gray-800">Offline Chat</h1>
+
+        {/* Espaçador — empurra toggle para a direita */}
+        <div className="flex-1" />
+
+        {/* Toggle global User/Bot */}
+        <ToggleSwitch value={toggle} onChange={setToggle} />
+
+        {/* Badge "Modo Bot" */}
+        {toggle === 'bot' && (
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700">
+            Modo Bot
+          </span>
+        )}
       </header>
 
       {/* Layout: Sidebar + Chat */}
@@ -59,8 +73,6 @@ const App = () => {
             <ChatCard
               messages={activeChat.messages}
               onSend={handleSend}
-              toggle={toggle}
-              onToggle={setToggle}
               isSending={isSending}
               inputValue={inputValue}
               onInputChange={setInputValue}

@@ -1,12 +1,10 @@
-import type { Message, Sender } from '../types/chat'
+import type { Message } from '../types/chat'
 import ChatHistory from './ChatHistory'
 import ChatInput from './ChatInput'
 
 type ChatCardProps = {
   messages: Message[]
   onSend: () => void
-  toggle: Sender
-  onToggle: (v: Sender) => void
   isSending: boolean
   inputValue: string
   onInputChange: (value: string) => void
@@ -15,8 +13,6 @@ type ChatCardProps = {
 const ChatCard = ({
   messages,
   onSend,
-  toggle,
-  onToggle,
   isSending,
   inputValue,
   onInputChange,
@@ -32,8 +28,6 @@ const ChatCard = ({
           value={inputValue}
           onChange={onInputChange}
           onSend={onSend}
-          toggle={toggle}
-          onToggle={onToggle}
           disabled={isSending}
         />
       </div>
