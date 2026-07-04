@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist, createJSONStorage } from 'zustand/middleware'
 import type { Chat, Message, Sender } from '../types/chat'
 
 // ── Mock data (aproveitado do App.tsx atual) ──────────────────────────
@@ -67,20 +68,22 @@ export interface ChatStore {
 
 // ── Store ─────────────────────────────────────────────────────────────
 
-export const useChatStore = create<ChatStore>((set, get) => ({
-  // ── Estado inicial ────────────────────────────────────────────────
-  chats: [
-    {
-      id: MOCK_CHAT_ID,
-      title: 'Conversa de exemplo',
-      messages: MOCK_MESSAGES,
-      createdAt: Date.now() - 600_000,
-    },
-  ],
-  activeChatId: MOCK_CHAT_ID,
-  toggle: 'user',
-  isSending: false,
-  inputFocusTrigger: 0,
+export const useChatStore = create<ChatStore>()(
+  persist(
+    (set, get) => ({
+      // ── Estado inicial ────────────────────────────────────────────────
+      chats: [
+        {
+          id: MOCK_CHAT_ID,
+          title: 'Conversa de exemplo',
+          messages: MOCK_MESSAGES,
+          createdAt: Date.now() - 600_000,
+        },
+      ],
+      activeChatId: MOCK_CHAT_ID,
+      toggle: 'user',
+      isSending: false,
+      inputFocusTrigger: 0,
 
   // ── Chat CRUD ─────────────────────────────────────────────────────
 
@@ -218,4 +221,15 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   triggerInputFocus: () => {
     set((s) => ({ inputFocusTrigger: s.inputFocusTrigger + 1 }))
   },
-}))
+    }),
+    {
+      name: 'offline-multichat',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        chats: state.chats,
+        activeChatId: state.activeChatId,
+        toggle: state.toggle,
+      }),
+    },
+  ),
+)
