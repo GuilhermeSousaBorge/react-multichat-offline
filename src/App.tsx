@@ -66,11 +66,11 @@ const App = () => {
         sidebarOpen={sidebarOpen}
         onCloseSidebar={() => setSidebarOpen(false)}
       >
-        <div className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex flex-col items-center p-4">
           {activeChatId === null || !activeChat ? (
             <ChatLanding isEmpty={chats.length === 0} />
           ) : (
-            <div key={activeChatId} className="animate-fade-in">
+            <div key={activeChatId} className="animate-fade-in flex flex-1 flex-col items-center w-full">
               <ChatCard
                 messages={activeChat.messages}
                 onSend={handleSend}

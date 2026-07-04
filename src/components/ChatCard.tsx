@@ -18,7 +18,7 @@ const ChatCard = ({
   onInputChange,
 }: ChatCardProps) => {
   return (
-    <div className="flex w-full max-w-2xl h-[min(600px,80vh)] flex-col rounded-xl bg-white shadow-lg">
+    <div className="flex w-full max-w-3xl flex-1 flex-col rounded-xl bg-white shadow-lg">
       {/* Histórico — ocupa o espaço disponível, scroll interno */}
       <ChatHistory messages={messages} isSending={isSending} />
 
