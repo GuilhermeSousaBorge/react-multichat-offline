@@ -226,9 +226,7 @@ export const useChatStore = create<ChatStore>()(
       name: 'offline-multichat',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        chats: state.chats,
-        activeChatId: state.activeChatId,
-        toggle: state.toggle,
+        chats: state.chats
       }),
     },
   ),
