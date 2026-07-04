@@ -47,6 +47,7 @@ export interface ChatStore {
   activeChatId: string | null
   toggle: Sender
   isSending: boolean
+  inputFocusTrigger: number
 
   // Chat CRUD
   createChat: () => string
@@ -59,6 +60,9 @@ export interface ChatStore {
 
   // Toggle
   setToggle: (sender: Sender) => void
+
+  // Focus
+  triggerInputFocus: () => void
 }
 
 // ── Store ─────────────────────────────────────────────────────────────
@@ -76,6 +80,7 @@ export const useChatStore = create<ChatStore>((set, get) => ({
   activeChatId: MOCK_CHAT_ID,
   toggle: 'user',
   isSending: false,
+  inputFocusTrigger: 0,
 
   // ── Chat CRUD ─────────────────────────────────────────────────────
 
@@ -102,14 +107,23 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 
   /**
    * Remove um chat pelo id.
-   * Se for o chat ativo, limpa activeChatId.
+   * Se for o chat ativo, seleciona o próximo da lista (ou null se vazia).
    */
   deleteChat: (id) => {
     set((state) => {
       const filtered = state.chats.filter((c) => c.id !== id)
+
+      // Se deletou o chat ativo, seleciona o próximo da lista ou null
+      let nextActiveId = state.activeChatId
+      if (state.activeChatId === id) {
+        // Ordena por createdAt decrescente (mesmo critério da sidebar)
+        const sorted = [...filtered].sort((a, b) => b.createdAt - a.createdAt)
+        nextActiveId = sorted.length > 0 ? sorted[0].id : null
+      }
+
       return {
         chats: filtered,
-        activeChatId: state.activeChatId === id ? null : state.activeChatId,
+        activeChatId: nextActiveId,
       }
     })
   },
@@ -197,5 +211,11 @@ export const useChatStore = create<ChatStore>((set, get) => ({
 
   setToggle: (sender) => {
     set({ toggle: sender })
+  },
+
+  // ── Focus ─────────────────────────────────────────────────────────
+
+  triggerInputFocus: () => {
+    set((s) => ({ inputFocusTrigger: s.inputFocusTrigger + 1 }))
   },
 }))

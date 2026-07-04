@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { useChatStore } from '../stores/chatStore'
 import Sidebar from './Sidebar'
@@ -9,14 +9,36 @@ type ChatLayoutProps = {
   children: ReactNode
 }
 
+type DrawerPhase = 'hidden' | 'open' | 'closing'
+
 const ChatLayout = ({ sidebarOpen, onCloseSidebar, children }: ChatLayoutProps) => {
   const activeChatId = useChatStore((s) => s.activeChatId)
+
+  // Máquina de estados para animação enter/exit do drawer mobile
+  const [phase, setPhase] = useState<DrawerPhase>('hidden')
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  // Sincroniza prop sidebarOpen → máquina de fases
+  useEffect(() => {
+    if (sidebarOpen) {
+      clearTimeout(closeTimeoutRef.current)
+      setPhase('open')
+    } else if (phase === 'open') {
+      // Inicia animação de saída
+      setPhase('closing')
+      closeTimeoutRef.current = setTimeout(() => setPhase('hidden'), 200)
+    }
+    return () => clearTimeout(closeTimeoutRef.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sidebarOpen])
 
   // Fecha sidebar mobile ao selecionar um chat
   useEffect(() => {
     onCloseSidebar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeChatId])
+
+  const isDrawerVisible = phase === 'open' || phase === 'closing'
 
   return (
     <div className="flex flex-1 overflow-hidden">
@@ -26,17 +48,23 @@ const ChatLayout = ({ sidebarOpen, onCloseSidebar, children }: ChatLayoutProps) 
       </div>
 
       {/* ── Mobile: overlay/drawer ─────────────────────────────────── */}
-      {sidebarOpen && (
+      {isDrawerVisible && (
         <div className="fixed inset-0 z-40 md:hidden">
           {/* Backdrop escuro */}
           <div
-            className="absolute inset-0 bg-black/50"
+            className={`absolute inset-0 bg-black/50 ${
+              phase === 'open' ? 'animate-fade-in-fast' : 'animate-fade-out-fast'
+            }`}
             onClick={onCloseSidebar}
             aria-hidden="true"
           />
 
           {/* Painel da sidebar */}
-          <div className="absolute inset-y-0 left-0 w-72 bg-white shadow-xl">
+          <div
+            className={`absolute inset-y-0 left-0 w-72 bg-white shadow-xl ${
+              phase === 'open' ? 'animate-slide-in-left' : 'animate-slide-out-left'
+            }`}
+          >
             {/* Botão fechar (X) */}
             <button
               type="button"

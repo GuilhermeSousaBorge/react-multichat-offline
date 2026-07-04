@@ -1,5 +1,6 @@
 import { useRef, useEffect, useCallback } from 'react'
 import { Send } from 'lucide-react'
+import { useChatStore } from '../stores/chatStore'
 
 type ChatInputProps = {
   value: string
@@ -18,7 +19,13 @@ const ChatInput = ({
   disabled,
 }: ChatInputProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const inputFocusTrigger = useChatStore((s) => s.inputFocusTrigger)
   const isEmpty = value.trim() === ''
+
+  // Auto-foco quando trigger é incrementado (ex: ao criar novo chat)
+  useEffect(() => {
+    textareaRef.current?.focus()
+  }, [inputFocusTrigger])
 
   const resizeTextarea = useCallback(() => {
     const textarea = textareaRef.current

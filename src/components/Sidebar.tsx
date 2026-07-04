@@ -37,6 +37,7 @@ const Sidebar = () => {
   const setActiveChat = useChatStore((s) => s.setActiveChat)
   const deleteChat = useChatStore((s) => s.deleteChat)
   const renameChat = useChatStore((s) => s.renameChat)
+  const triggerInputFocus = useChatStore((s) => s.triggerInputFocus)
 
   // UI efêmero: qual chat está em modo rename / confirmação de delete
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -60,6 +61,8 @@ const Sidebar = () => {
   const handleNewChat = () => {
     const id = createChat()
     setActiveChat(id)
+    // Dispara auto-foco do textarea após montagem do ChatInput
+    setTimeout(() => triggerInputFocus(), 0)
   }
 
   const handleStartRename = (id: string, currentTitle: string) => {
@@ -152,6 +155,14 @@ const Sidebar = () => {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !isRenaming && !isConfirmingDelete) {
                         setActiveChat(chat.id)
+                      } else if (e.key === 'ArrowDown') {
+                        e.preventDefault()
+                        const next = (e.currentTarget as HTMLElement).nextElementSibling?.querySelector('[role="button"]') as HTMLElement | null
+                        next?.focus()
+                      } else if (e.key === 'ArrowUp') {
+                        e.preventDefault()
+                        const prev = (e.currentTarget as HTMLElement).previousElementSibling?.querySelector('[role="button"]') as HTMLElement | null
+                        prev?.focus()
                       }
                     }}
                   >

@@ -70,13 +70,15 @@ const App = () => {
           {activeChatId === null || !activeChat ? (
             <ChatLanding isEmpty={chats.length === 0} />
           ) : (
-            <ChatCard
-              messages={activeChat.messages}
-              onSend={handleSend}
-              isSending={isSending}
-              inputValue={inputValue}
-              onInputChange={setInputValue}
-            />
+            <div key={activeChatId} className="animate-fade-in">
+              <ChatCard
+                messages={activeChat.messages}
+                onSend={handleSend}
+                isSending={isSending}
+                inputValue={inputValue}
+                onInputChange={setInputValue}
+              />
+            </div>
           )}
         </div>
       </ChatLayout>
